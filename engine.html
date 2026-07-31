@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hexabbys — Schematic Hotseat Engine</title>
+  <link rel="stylesheet" href="./engine/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">HEXABBYS / RULES ENGINE</p>
+      <h1>Schematic Hotseat</h1>
+    </div>
+    <div class="top-actions">
+      <button id="new-game" class="new-game" type="button">Create / restart game</button>
+      <div class="turn-status" id="turn-status" aria-live="polite">
+        <span id="round-label">Setup</span>
+        <strong id="player-label">Not started</strong>
+        <span id="phase-label">Waiting</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="game-shell">
+    <section class="board-panel" aria-label="Game board">
+      <canvas id="board" width="1200" height="820" aria-label="Interactive schematic hex board"></canvas>
+      <div class="board-tools">
+        <span><i class="key hidden"></i> Hidden</span>
+        <span><i class="key move"></i> Legal movement</span>
+        <span><i class="key selected"></i> Selected</span>
+        <button id="fit-board" type="button">Fit board</button>
+      </div>
+      <p class="prompt" id="board-prompt">Choose a unit to inspect it.</p>
+    </section>
+
+    <aside class="control-panel">
+      <section class="card selection-card">
+        <p class="section-label">Selected unit</p>
+        <div id="unit-detail" class="unit-detail empty">No unit selected.</div>
+      </section>
+
+      <section class="card">
+        <div class="section-heading">
+          <p class="section-label">Legal actions</p>
+          <button id="clear-action" class="text-button" type="button">Clear</button>
+        </div>
+        <div id="actions" class="actions"></div>
+        <div id="declaration" class="declaration" hidden>
+          <div id="declaration-summary"></div>
+          <div id="declaration-fields"></div>
+          <button id="execute-action" class="primary" type="button">Resolve declaration</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-heading">
+          <p class="section-label">Turn controls</p>
+          <span id="pending-count"></span>
+        </div>
+        <div class="turn-buttons">
+          <button id="faction-action" type="button">Faction ability</button>
+          <button id="end-activation" type="button">Pass activation</button>
+          <button id="end-turn" class="danger" type="button">End player turn</button>
+        </div>
+      </section>
+
+      <section class="card log-card">
+        <div class="section-heading">
+          <p class="section-label">Public resolution log</p>
+          <button id="add-ruling" class="text-button" type="button">Add ruling</button>
+        </div>
+        <ol id="game-log" class="game-log"></ol>
+      </section>
+    </aside>
+  </main>
+
+  <dialog id="setup-dialog" class="modal" open>
+    <form id="setup-form" method="dialog">
+      <p class="eyebrow">LOCAL MULTIPLAYER</p>
+      <h2>Prepare the expedition</h2>
+      <p class="muted">This is a deterministic schematic scenario. It exercises the canonical rules, but its generated terrain is not a claim about the missing physical Map Tile faces.</p>
+      <label class="count-field">
+        Players
+        <select id="player-count">
+          <option value="2">2 players</option>
+          <option value="3">3 players</option>
+        </select>
+      </label>
+      <div id="player-setup" class="player-setup"></div>
+      <label>
+        Transparent dice and hidden-tile seed
+        <input id="dice-seed" type="number" value="104729" min="1" step="1">
+      </label>
+      <button class="primary wide setup-submit" type="submit">Start hotseat game</button>
+    </form>
+  </dialog>
+
+  <dialog id="handoff-dialog" class="modal handoff">
+    <div>
+      <p class="eyebrow">HOTSEAT HANDOFF</p>
+      <h2 id="handoff-name">Pass the device</h2>
+      <p>Previous choices are public, but this pause keeps the active player clear.</p>
+      <button id="accept-handoff" class="primary wide" type="button">Begin turn</button>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="alert" aria-live="assertive"></div>
+  <script type="module" src="./engine/ui.js"></script>
+</body>
+</html>

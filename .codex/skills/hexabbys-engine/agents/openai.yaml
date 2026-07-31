@@ -1,0 +1,4 @@
+interface:
+  display_name: "Hexabbys Engine"
+  short_description: "Safely extend and integrate the Hexabbys tactics engine."
+  default_prompt: "Use $hexabbys-engine to integrate or extend the Hexabbys engine while preserving rule authority and tests."

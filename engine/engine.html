@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hexabbys — Rules Engine</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <svg class="icon-sprite" aria-hidden="true">
+    <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="icon-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="icon-focus" viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="icon-fit" viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></symbol>
+    <symbol id="icon-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.8 9a2.3 2.3 0 1 1 3.3 2.1c-.8.4-1.1.9-1.1 1.9M12 17h.01"/></symbol>
+    <symbol id="icon-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="icon-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="icon-dice" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r=".8"/><circle cx="15" cy="15" r=".8"/><circle cx="15" cy="9" r=".8"/><circle cx="9" cy="15" r=".8"/></symbol>
+  </svg>
+  <header class="topbar">
+    <div class="brand">
+      <p class="eyebrow">HEXABBYS / RULES ENGINE</p>
+      <h1>Standard Hotseat</h1>
+    </div>
+    <div class="top-command-center">
+      <nav class="game-menu" aria-label="Game controls">
+        <button id="resume-game" class="primary" type="button" hidden>Resume last game</button>
+        <button id="new-game" type="button">New game</button>
+        <a class="button-link" href="./balance.html">Balance Lab</a>
+      </nav>
+      <div id="dai-controls" class="dai-controls top-dai-controls" hidden>
+        <div class="dai-copy">
+          <span class="status-dot" aria-hidden="true"></span>
+          <strong id="dai-status">DAI idle</strong>
+          <p id="dai-failure"></p>
+        </div>
+        <div class="dai-buttons">
+          <button id="dai-toggle" type="button">Pause DAI</button>
+          <button id="dai-step" type="button">Run next DAI turn</button>
+        </div>
+      </div>
+      <div class="turn-status" id="turn-status" aria-live="polite">
+        <span id="round-label">Setup</span>
+        <strong id="player-label">Not started</strong>
+        <span id="phase-label">Waiting</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="game-shell">
+    <section class="board-panel" aria-label="Game board">
+      <canvas id="board" width="1200" height="820" aria-label="Interactive Hexabbys hex board"></canvas>
+      <div class="board-tools">
+        <span><i class="key hidden"></i> Hidden</span>
+        <span><i class="key move"></i> Legal movement</span>
+        <span><i class="key target"></i> Legal target</span>
+        <span><i class="key area"></i> Affected area</span>
+        <span><i class="key aura"></i> Active field / aura</span>
+        <span><i class="key selected"></i> Selected</span>
+        <span><strong>P</strong> Embedded parasite</span>
+        <span><strong>P# / C / D</strong> Controller / control / delay</span>
+        <span><strong>L# / SK# / Σ</strong> Link / granted skill / created unit</span>
+        <span><strong>S / M× / J / Q / E</strong> Ongoing status or field effect</span>
+        <button id="fit-board" type="button">Fit board</button>
+      </div>
+      <div class="camera-tools" aria-label="Board navigation">
+        <button id="zoom-out" class="icon-button" type="button" aria-label="Zoom out" title="Zoom out"><svg><use href="#icon-minus"></use></svg></button>
+        <button id="zoom-in" class="icon-button" type="button" aria-label="Zoom in" title="Zoom in"><svg><use href="#icon-plus"></use></svg></button>
+        <button id="focus-active" type="button" title="Center the active or selected unit"><svg><use href="#icon-focus"></use></svg><span>Active unit</span></button>
+        <details class="board-help">
+          <summary aria-label="Board symbols and controls" title="Board help"><svg><use href="#icon-help"></use></svg></summary>
+          <div class="board-help-card">
+            <strong>Board guide</strong>
+            <p>Drag to pan · wheel or pinch to zoom · tap a token or hex to inspect it.</p>
+            <div class="legend-grid">
+              <span><i class="key hidden"></i>Hidden tile</span>
+              <span><i class="key move"></i>Legal movement</span>
+              <span><i class="key target"></i>Legal target</span>
+              <span><i class="key area"></i>Affected area</span>
+              <span><i class="key aura"></i>Active field / aura</span>
+              <span><i class="key selected"></i>Selected hex</span>
+            </div>
+            <p><b>P</b> parasite · <b>C/D</b> control/delay · <b>L/SK</b> link/granted skill. Select a marked hex for complete details.</p>
+          </div>
+        </details>
+      </div>
+      <div id="hex-tooltip" class="hex-tooltip" role="tooltip" hidden></div>
+      <p class="prompt" id="board-prompt">Choose a unit, landscape, or facility to inspect it.</p>
+    </section>
+
+    <aside class="control-panel">
+      <section class="card sequence-card">
+        <div class="sequence-header">
+          <p class="section-label">Current sequence</p>
+          <span class="live-label">LIVE</span>
+        </div>
+        <div class="sequence-content">
+          <div id="phase-guide"></div>
+          <div id="dice-display"></div>
+          <div id="recent-actions" class="recent-actions"></div>
+        </div>
+      </section>
+
+      <nav class="inspector-tabs" aria-label="Information panels">
+        <button type="button" data-inspector-tab="inspect" class="active">Inspect</button>
+        <button type="button" data-inspector-tab="log">Timeline</button>
+        <button type="button" data-inspector-tab="lab" id="lab-tab" hidden>Test Lab</button>
+      </nav>
+
+      <div class="inspector-viewport">
+        <section class="card selection-card inspector-pane" data-inspector-pane="inspect">
+          <p class="section-label">Selected unit</p>
+          <div id="unit-detail" class="unit-detail empty">No unit selected.</div>
+          <p class="section-label terrain-label">Selected terrain / facility</p>
+          <div id="cell-detail" class="cell-detail empty">Click a revealed hex to inspect its landscape or facility.</div>
+        </section>
+
+        <section id="test-lab-panel" class="card test-lab-panel inspector-pane" data-inspector-pane="lab" hidden>
+          <div class="section-heading">
+            <p class="section-label">Test Lab editor</p>
+            <span class="lab-badge">SANDBOX</span>
+          </div>
+          <p class="muted">Click a hex to choose a destination or tile. Editor changes save automatically.</p>
+          <div id="test-lab-controls"></div>
+        </section>
+
+        <section class="card log-card inspector-pane" data-inspector-pane="log" hidden>
+          <div class="section-heading">
+            <p class="section-label">Public timeline</p>
+            <div>
+              <button id="export-audit" class="text-button" type="button">Export</button>
+              <button id="add-ruling" class="text-button" type="button">Add ruling</button>
+            </div>
+          </div>
+          <ol id="game-log" class="game-log"></ol>
+        </section>
+      </div>
+
+      <section class="command-dock">
+        <div class="command-actions">
+          <div class="section-heading">
+            <p class="section-label">Available commands</p>
+            <button id="clear-action" class="text-button" type="button">Clear</button>
+          </div>
+          <div id="actions" class="actions"></div>
+          <div id="declaration" class="declaration" hidden>
+            <div id="declaration-summary"></div>
+            <div id="declaration-fields"></div>
+            <button id="execute-action" class="primary" type="button">Resolve declaration</button>
+          </div>
+        </div>
+        <div class="turn-command-row">
+          <span id="pending-count"></span>
+          <button id="faction-action" type="button">Faction ability</button>
+          <button id="end-activation" type="button">Pass activation</button>
+          <button id="end-turn" class="danger" type="button">End player turn</button>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <dialog id="setup-dialog" class="modal setup-modal" open>
+    <form id="setup-form" class="setup-form" method="dialog">
+      <header class="setup-hero">
+        <div>
+          <p class="eyebrow">HEXABBYS</p>
+          <h2>Start an expedition</h2>
+          <p class="muted">Create a standard hotseat match, assign DAI opponents, or build a precise Test Lab situation.</p>
+          <div class="setup-preset-bar" aria-label="Quick setup presets">
+            <button id="last-setup" type="button" disabled>Last setup</button>
+            <button id="default-setup" type="button">Default setup</button>
+          </div>
+        </div>
+        <div id="setup-resume-card" class="resume-card" hidden>
+          <span>LAST AUTOSAVE</span>
+          <strong id="resume-summary">Saved expedition</strong>
+          <button id="setup-resume" class="primary" type="button">Resume last game</button>
+        </div>
+      </header>
+
+      <div class="setup-grid">
+        <section class="setup-section">
+          <p class="section-label">Match rules</p>
+          <label>
+            Game mode
+            <select id="game-mode">
+              <option value="standard">Standard Hotseat</option>
+              <option value="testSandbox">Test Lab — build and test any situation</option>
+            </select>
+          </label>
+          <p id="mode-description" class="mode-description">Deploy canonical squads and play the normal exploration and elimination game.</p>
+          <label>
+            Uncontrolled Savage decisions
+            <select id="savage-control-mode"></select>
+          </label>
+          <p id="savage-control-description" class="mode-description"></p>
+          <div class="setup-options-row">
+            <label>
+              Dice resolver
+              <select id="dice-mode">
+                <option value="random">Simple random dice</option>
+                <option value="seeded">Seeded deterministic dice</option>
+              </select>
+            </label>
+            <label>
+              Map / deterministic seed
+              <input id="dice-seed" type="number" value="104729" min="1" step="1">
+            </label>
+          </div>
+        </section>
+
+        <section class="setup-section">
+          <div class="section-heading">
+            <p class="section-label">Players and squads</p>
+            <label class="count-field">
+              Players
+              <select id="player-count">
+                <option value="2">2 players</option>
+                <option value="3">3 players</option>
+              </select>
+            </label>
+          </div>
+          <div id="player-setup" class="player-setup"></div>
+        </section>
+      </div>
+
+      <footer class="setup-footer">
+        <p>The field geometry follows the supplied physical references. Hidden terrain uses the configured digital tile deck.</p>
+        <button id="setup-submit" class="primary setup-submit" type="submit">Start hotseat game</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog id="handoff-dialog" class="modal handoff">
+    <div>
+      <p class="eyebrow">HOTSEAT HANDOFF</p>
+      <h2 id="handoff-name">Pass the device</h2>
+      <p>Previous choices are public, but this pause keeps the active player clear.</p>
+      <button id="accept-handoff" class="primary wide" type="button">Begin turn</button>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="alert" aria-live="assertive"></div>
+  <script type="module" src="./ui.js"></script>
+</body>
+</html>

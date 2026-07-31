@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hexabbys — Balance Lab</title>
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./balance/balance.css">
+</head>
+<body class="balance-page">
+  <header class="topbar">
+    <div class="brand">
+      <p class="eyebrow">HEXABBYS / TESTING</p>
+      <h1>Balance Lab</h1>
+    </div>
+    <nav class="game-menu" aria-label="Balance Lab navigation">
+      <a class="button-link" href="./engine.html">Return to game</a>
+      <button id="load-last-report" type="button">Load last report</button>
+      <button id="download-report" type="button" disabled>Download JSON</button>
+    </nav>
+  </header>
+
+  <main class="balance-shell">
+    <section class="card balance-control-card">
+      <div>
+        <p class="section-label">Authoritative simulation</p>
+        <h2>Randomized faction matchups</h2>
+        <p class="muted">Each game uses the live rules engine, Easy DAI for both factions, random d6 rolls, a random map seed, and deterministic Savage decisions. Starting side alternates within every matchup.</p>
+      </div>
+      <form id="balance-form" class="balance-form">
+        <label>Games per matchup
+          <input id="games-per-matchup" type="number" min="2" max="500" value="100">
+        </label>
+        <label>Squad size
+          <select id="squad-mode">
+            <option value="recommended">Recommended core four</option>
+            <option value="randomFour">Random 4 core units per side</option>
+            <option value="full">Full faction core roster</option>
+          </select>
+        </label>
+        <label>Turn safety limit
+          <input id="maximum-turns" type="number" min="20" max="300" value="120">
+        </label>
+        <div class="balance-actions">
+          <button id="run-balance" class="primary" type="submit">Run balance suite</button>
+          <button id="stop-balance" class="danger" type="button" disabled>Stop after this game</button>
+        </div>
+      </form>
+      <div class="balance-progress" aria-live="polite">
+        <div class="progress-head"><strong id="balance-status">Ready</strong><span id="balance-count">0 / 0 games</span></div>
+        <div class="progress-track"><span id="balance-progress-bar"></span></div>
+        <p id="balance-current" class="muted">Choose settings, then run all three faction matchups.</p>
+      </div>
+    </section>
+
+    <section class="balance-grid">
+      <section class="card">
+        <p class="section-label">Faction performance</p>
+        <div id="faction-summary" class="faction-summary empty">Run a suite to calculate faction results.</div>
+      </section>
+      <section class="card">
+        <p class="section-label">Matchup matrix</p>
+        <div id="matchup-summary" class="matchup-summary empty">Every pair is played equally from both starting positions.</div>
+      </section>
+      <section class="card">
+        <p class="section-label">Integrity and distributions</p>
+        <div id="distribution-summary" class="distribution-summary empty">Timeouts and engine errors are excluded from win rate and always shown here.</div>
+      </section>
+      <section class="card recent-games-card">
+        <div class="section-heading"><p class="section-label">Recent simulated games</p><span id="recent-games-count"></span></div>
+        <ol id="recent-games" class="balance-games"><li>No simulations yet.</li></ol>
+      </section>
+    </section>
+  </main>
+
+  <template id="empty-report-template"><p class="muted">No report loaded.</p></template>
+  <script type="module" src="./balance/balance-ui.js"></script>
+</body>
+</html>

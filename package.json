@@ -1,0 +1,22 @@
+{
+  "name": "hexabbys",
+  "version": "0.1.0",
+  "description": "Dependency-free deterministic hex tactics rules engine, DAI modules, and browser test lab.",
+  "type": "module",
+  "private": true,
+  "exports": {
+    ".": "./index.js",
+    "./engine": "./engine/engine.js",
+    "./dai": "./dai/index.js",
+    "./scenario": "./engine/scenario.js"
+  },
+  "scripts": {
+    "test": "node ./engine/tests.mjs",
+    "start": "node ./server.mjs",
+    "dev": "node ./server.mjs",
+    "check": "node --check ./index.js && node --check ./engine/ui.js && node --check ./dai/index.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
